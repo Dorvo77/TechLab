@@ -7,6 +7,7 @@ import entidades.Producto;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class GestionServicio {
     private List<Producto> inventario = new ArrayList<>();
@@ -26,6 +27,12 @@ public class GestionServicio {
         return inventario.stream()
                 .filter(p -> p.getId() == id)
                 .findFirst();
+    }
+    public List<Producto> buscarProductoPorNombre(String nombre) {
+        String nombreBusquedaLower = nombre.toLowerCase();
+        return inventario.stream()
+                .filter(p -> p.getNombre().toLowerCase().contains(nombreBusquedaLower))
+                .collect(Collectors.toList());
     }
 
     public boolean eliminarProducto(int id) {

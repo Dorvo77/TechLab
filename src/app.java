@@ -20,7 +20,7 @@ public class app {
         int opcion;
         do {
             mostrarMenu();
-            opcion = leerOpcion();
+            opcion = leerOpcion(); //metodo para validar la opcion ingresada
 
             switch (opcion) {
                 case 1:
@@ -30,7 +30,7 @@ public class app {
                     listarProductos();
                     break;
                 case 3:
-                    buscarYActualizarProducto();
+                    gestionarBusquedaProducto();
                     break;
                 case 4:
                     eliminarProducto();
@@ -41,15 +41,35 @@ public class app {
                 case 6:
                     listarPedidos();
                     break;
-                case 7:
+                case 0:
                     System.out.println("Saliendo del sistema. ¡Hasta pronto!");
                     break;
                 default:
                     System.out.println("Opción no válida. Por favor, intente de nuevo.");
             }
             System.out.println(); // Espacio para mejorar la legibilidad
-        } while (opcion != 7);
+        } while (opcion != 0);
         scanner.close();
+    }
+
+    private static void gestionarBusquedaProducto() {
+        System.out.println("\n--- Búsqueda y Actualización de Productos ---");
+        System.out.println("1. Buscar por ID");
+        System.out.println("2. Buscar por Nombre");
+        System.out.print("Seleccione una opción de búsqueda: ");
+        int opcionBusqueda = leerOpcion();
+
+        switch (opcionBusqueda) {
+            case 1:
+                buscarProductoPorIdYActualizar();
+                break;
+            case 2:
+                buscarProductoPorNombreYActualizar();
+                break;
+            default:
+                System.out.println("Opción no válida.");
+                break;
+        }
     }
 
     private static void mostrarMenu() {
@@ -60,7 +80,7 @@ public class app {
         System.out.println("4. Eliminar producto");
         System.out.println("5. Crear un pedido");
         System.out.println("6. Listar pedidos");
-        System.out.println("7. Salir");
+        System.out.println("0. Salir");
         System.out.print("Seleccione una opción: ");
     }
 
@@ -108,7 +128,9 @@ public class app {
         }
     }
 
-    private static void buscarYActualizarProducto() {
+    private static void buscarProductoPorIdYActualizar() {
+        //TODO crear método para buscar y actualizar producto por nombre
+
         System.out.print("Ingrese el ID del producto a buscar: ");
         int id = leerOpcion();
         if (id == -1) {
@@ -128,6 +150,52 @@ public class app {
             }
         } else {
             System.out.println("No se encontró ningún producto con el ID " + id);
+        }
+    }
+    private static void buscarProductoPorNombreYActualizar() {
+        System.out.print("Ingrese el nombre o parte del nombre del producto a buscar: ");
+        String nombreBusqueda = scanner.nextLine().trim();
+
+        if (nombreBusqueda.isEmpty()) {
+            System.out.println("El término de búsqueda no puede estar vacío.");
+            return;
+        }
+
+        List<Producto> productosEncontrados = servicio.buscarProductoPorNombre(nombreBusqueda);
+
+        if (productosEncontrados.isEmpty()) {
+            System.out.println("No se encontraron productos que coincidan con '" + nombreBusqueda + "'.");
+        } else {
+            System.out.println("\n--- PRODUCTOS ENCONTRADOS ---");
+            productosEncontrados.forEach(System.out::println);
+            System.out.println("-----------------------------");
+
+            System.out.print("\nIngrese el ID del producto que desea seleccionar de la lista (o 0 para cancelar): ");
+            int idSeleccionado = leerOpcion();
+
+            if (idSeleccionado <= 0) {
+                System.out.println("Operación cancelada.");
+                return;
+            }
+
+            Optional<Producto> productoSeleccionadoOpt = productosEncontrados.stream()
+                    .filter(p -> p.getId() == idSeleccionado)
+                    .findFirst();
+
+            if (productoSeleccionadoOpt.isPresent()) {
+                solicitarActualizacion(productoSeleccionadoOpt.get());
+            } else {
+                System.out.println("El ID ingresado no corresponde a ningún producto de la lista encontrada.");
+            }
+        }
+    }
+    private static void solicitarActualizacion(Producto producto) {
+        System.out.print("¿Desea actualizar este producto? (s/n): ");
+        String respuesta = scanner.nextLine().trim().toLowerCase();
+        if (respuesta.equals("s")) {
+            actualizarProducto(producto);
+        } else {
+            System.out.println("Actualización cancelada.");
         }
     }
 
